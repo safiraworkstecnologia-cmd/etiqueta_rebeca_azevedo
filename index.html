@@ -1,0 +1,537 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gerador de Etiquetas</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            font-family: 'Segoe UI', system-ui, sans-serif;
+        }
+        body {
+            background: #f0f2f5;
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        .container {
+            max-width: 1200px;
+            width: 100%;
+            background: white;
+            border-radius: 28px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.08);
+            padding: 30px;
+        }
+        h1 {
+            color: #1e3a5f;
+            margin: 0 0 10px 0;
+            font-weight: 600;
+            font-size: 2rem;
+        }
+        .sub {
+            color: #4a5a6e;
+            margin-bottom: 30px;
+            border-left: 4px solid #ff6b35;
+            padding-left: 16px;
+        }
+        .remetente-card {
+            background: linear-gradient(145deg, #f6f9fc, #eef2f6);
+            border-radius: 20px;
+            padding: 24px;
+            margin-bottom: 30px;
+            border: 1px solid #d9e2ef;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .remetente-dados {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+        .remetente-dados .cnpj {
+            font-weight: 700;
+            color: #1e3a5f;
+            font-size: 1.1rem;
+        }
+        .remetente-dados .endereco {
+            color: #2c3e50;
+        }
+        .selo-fixo {
+            background: #1e3a5f;
+            color: white;
+            padding: 8px 24px;
+            border-radius: 40px;
+            font-weight: 600;
+            letter-spacing: 1px;
+        }
+        .filtro-card {
+            background: white;
+            border-radius: 20px;
+            padding: 25px;
+            margin-bottom: 30px;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.03);
+            border: 1px solid #e9ecf0;
+        }
+        .filtro-titulo {
+            font-weight: 600;
+            margin-bottom: 20px;
+            color: #0b3b5c;
+            font-size: 1.2rem;
+        }
+        .botoes-data {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+        .btn-data {
+            background: white;
+            border: 2px solid #d0d9e8;
+            padding: 12px 28px;
+            border-radius: 50px;
+            font-weight: 600;
+            color: #2c3e50;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-size: 1rem;
+        }
+        .btn-data:hover {
+            border-color: #ff6b35;
+            background: #fff1eb;
+        }
+        .btn-data.ativo {
+            background: #1e3a5f;
+            border-color: #1e3a5f;
+            color: white;
+        }
+        .seletor-data {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            flex-wrap: wrap;
+            margin-top: 15px;
+            padding-top: 15px;
+            border-top: 1px dashed #cbd5e1;
+        }
+        .seletor-data input {
+            padding: 12px 18px;
+            border: 2px solid #dde0e5;
+            border-radius: 16px;
+            font-size: 1rem;
+            flex: 1;
+            min-width: 200px;
+        }
+        .btn-gerar {
+            background: #ff6b35;
+            color: white;
+            border: none;
+            padding: 14px 40px;
+            border-radius: 50px;
+            font-weight: 700;
+            font-size: 1.2rem;
+            cursor: pointer;
+            transition: 0.2s;
+            box-shadow: 0 10px 20px rgba(255,107,53,0.2);
+            border: 1px solid #ff551a;
+        }
+        .btn-gerar:hover {
+            background: #e85a2a;
+            transform: scale(1.02);
+        }
+        .tabela-preview {
+            margin-top: 30px;
+            border-radius: 20px;
+            overflow: hidden;
+            border: 1px solid #e2e8f0;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.9rem;
+        }
+        th {
+            background: #f8fafd;
+            color: #1e3a5f;
+            padding: 14px 10px;
+            text-align: left;
+            font-weight: 600;
+            border-bottom: 2px solid #cbd5e1;
+        }
+        td {
+            padding: 12px 10px;
+            border-bottom: 1px solid #edf2f7;
+        }
+        .loading {
+            text-align: center;
+            padding: 40px;
+            color: #64748b;
+        }
+        .contador {
+            background: #e6f0ff;
+            color: #1e3a5f;
+            padding: 6px 16px;
+            border-radius: 40px;
+            font-size: 0.9rem;
+            font-weight: 600;
+        }
+        .erro {
+            background: #fee9e7;
+            color: #b91c1c;
+            padding: 15px 20px;
+            border-radius: 16px;
+            margin: 20px 0;
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <h1>📬 Gerador de Etiquetas</h1>
+    <div class="sub">Buscando dados da planilha: <strong>Etiqueta (Respostas)</strong></div>
+
+    <!-- REMETENTE FIXO -->
+    <div class="remetente-card">
+        <div class="remetente-dados">
+            <span class="cnpj">CNPJ 33.739.237/0001-48</span>
+            <span class="endereco">Avenida Afonso Valera, 1735 - Recreio das Acácias</span>
+            <span class="endereco">CEP 14098-561 - Ribeirão Preto/SP</span>
+        </div>
+        <div class="selo-fixo">📦 DADOS FIXOS DO REMETENTE</div>
+    </div>
+
+    <!-- FILTRO POR DATA (SIMPLIFICADO) -->
+    <div class="filtro-card">
+        <div class="filtro-titulo">📅 Selecione a data das etiquetas</div>
+        
+        <div class="botoes-data">
+            <button class="btn-data" id="btnHoje">Hoje</button>
+        </div>
+
+        <div class="seletor-data">
+            <input type="date" id="dataEscolhida">
+            <button class="btn-gerar" id="btnGerarPDF">📄 EMITIR ETIQUETAS (PDF)</button>
+        </div>
+        <p style="margin:15px 0 5px; color:#55657b;">⏳ Clientes encontrados na data selecionada:</p>
+        <div id="contadorPreview" class="contador" style="display:inline-block;">0 clientes</div>
+    </div>
+
+    <!-- PRÉVIA DOS DADOS -->
+    <div class="tabela-preview" id="tabelaPreview">
+        <table>
+            <thead>
+                <tr>
+                    <th>Destinatário</th>
+                    <th>Endereço</th>
+                    <th>Bairro</th>
+                    <th>Cidade/UF</th>
+                    <th>CEP</th>
+                    <th>Data (planilha)</th>
+                </tr>
+            </thead>
+            <tbody id="previewBody">
+                <tr><td colspan="6" class="loading">Carregando dados da planilha...</td></tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<script>
+// ================= CONFIGURAÇÃO =================
+const SHEET_CSV_URL = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vR1OAdco2JyaevmPfCt07Hf5V05xNFZE_Tvm_zzdmQWmB9zih4ZcKxj7sEDpm9Pg5jTI574yDGp6Eyn/pub?gid=20721473&single=true&output=csv';
+
+// ================= ESTADO =================
+let dadosPlanilha = [];
+let clientesFiltrados = [];
+let dataSelecionada = '';
+
+// ================= FUNÇÕES =================
+
+// Carrega o CSV da planilha
+async function carregarPlanilha() {
+    try {
+        const resposta = await fetch(SHEET_CSV_URL);
+        if (!resposta.ok) throw new Error(`Erro HTTP: ${resposta.status}`);
+        const csvTexto = await resposta.text();
+        
+        // Parse simples do CSV
+        const linhas = [];
+        let linhaAtual = [];
+        let dentroAspas = false;
+        let campoAtual = '';
+        
+        for (let char of csvTexto) {
+            if (char === '"') {
+                dentroAspas = !dentroAspas;
+            } else if (char === ',' && !dentroAspas) {
+                linhaAtual.push(campoAtual);
+                campoAtual = '';
+            } else if (char === '\n' && !dentroAspas) {
+                linhaAtual.push(campoAtual);
+                linhas.push(linhaAtual);
+                linhaAtual = [];
+                campoAtual = '';
+            } else {
+                campoAtual += char;
+            }
+        }
+        if (campoAtual || linhaAtual.length) {
+            linhaAtual.push(campoAtual);
+            linhas.push(linhaAtual);
+        }
+
+        const limparCampo = (campo) => {
+            if (typeof campo !== 'string') return '';
+            return campo.replace(/^"|"$/g, '').trim();
+        };
+
+        if (linhas.length < 2) {
+            throw new Error('Planilha vazia ou sem dados');
+        }
+
+        const cabecalho = linhas[0].map(limparCampo);
+        
+        // Encontrar índices
+        const encontrarIndice = (termos) => {
+            for (let i = 0; i < cabecalho.length; i++) {
+                const cab = cabecalho[i].toLowerCase();
+                for (const termo of termos) {
+                    if (cab.includes(termo.toLowerCase())) return i;
+                }
+            }
+            return -1;
+        };
+
+        const idxTimestamp = encontrarIndice(['carimbo de data/hora', 'data', 'timestamp']);
+        const idxNome = encontrarIndice(['nome', 'destinatário']);
+        const idxEnd = encontrarIndice(['endereço', 'endereco']);
+        const idxBairro = encontrarIndice(['bairro']);
+        const idxCidade = encontrarIndice(['cidade']);
+        const idxUf = encontrarIndice(['uf', 'estado']);
+        const idxCep = encontrarIndice(['cep']);
+
+        if (idxTimestamp === -1 || idxNome === -1 || idxEnd === -1) {
+            throw new Error('Colunas obrigatórias não encontradas');
+        }
+
+        dadosPlanilha = [];
+        for (let i = 1; i < linhas.length; i++) {
+            const valores = linhas[i].map(limparCampo);
+            
+            let dataStr = '';
+            if (valores[idxTimestamp]) {
+                dataStr = valores[idxTimestamp].split(' ')[0];
+            }
+
+            let dataFormatada = '';
+            if (dataStr) {
+                const match = dataStr.match(/(\d{1,2})\/(\d{1,2})\/(\d{4})/);
+                if (match) {
+                    const [, dia, mes, ano] = match;
+                    dataFormatada = `${ano}-${mes.padStart(2, '0')}-${dia.padStart(2, '0')}`;
+                } else {
+                    dataFormatada = dataStr;
+                }
+            }
+
+            const registro = {
+                nome: valores[idxNome] || '',
+                endereco: valores[idxEnd] || '',
+                bairro: idxBairro !== -1 ? valores[idxBairro] || '' : '',
+                cidade: idxCidade !== -1 ? valores[idxCidade] || '' : '',
+                uf: idxUf !== -1 ? valores[idxUf] || '' : '',
+                cep: idxCep !== -1 ? valores[idxCep] || '' : '',
+                dataRaw: valores[idxTimestamp] || '',
+                data: dataFormatada
+            };
+
+            if (registro.nome) {
+                dadosPlanilha.push(registro);
+            }
+        }
+
+        document.querySelector('#previewBody').innerHTML = '<tr><td colspan="6" class="loading">Planilha carregada! Selecione uma data.</td></tr>';
+        return true;
+
+    } catch (erro) {
+        console.error('Erro:', erro);
+        document.querySelector('#previewBody').innerHTML = `<tr><td colspan="6" class="erro">❌ Erro ao carregar: ${erro.message}</td></tr>`;
+        return false;
+    }
+}
+
+// Filtrar clientes pela data
+function filtrarPorData(dataAlvo) {
+    if (!dadosPlanilha.length) return [];
+    
+    let dataBusca = dataAlvo;
+    if (dataAlvo.includes('/')) {
+        const partes = dataAlvo.split('/');
+        dataBusca = `${partes[2]}-${partes[1]}-${partes[0]}`;
+    }
+    
+    return dadosPlanilha.filter(item => {
+        if (!item.data) return false;
+        return item.data.substring(0, 10) === dataBusca;
+    });
+}
+
+// Atualizar preview
+function atualizarPreview(clientes) {
+    const tbody = document.querySelector('#previewBody');
+    const contador = document.querySelector('#contadorPreview');
+    
+    if (!clientes.length) {
+        tbody.innerHTML = '<tr><td colspan="6" class="loading">Nenhum cliente encontrado para esta data</td></tr>';
+        contador.textContent = '0 clientes';
+        return;
+    }
+    
+    let html = '';
+    clientes.forEach(c => {
+        html += `<tr>
+            <td><strong>${c.nome || '-'}</strong></td>
+            <td>${c.endereco || '-'}</td>
+            <td>${c.bairro || '-'}</td>
+            <td>${c.cidade || ''}${c.uf ? '/'+c.uf : ''}</td>
+            <td>${c.cep || '-'}</td>
+            <td>${c.dataRaw || '-'}</td>
+        </tr>`;
+    });
+    
+    tbody.innerHTML = html;
+    contador.textContent = `${clientes.length} cliente(s)`;
+}
+
+// Gerar PDF
+function gerarPDF(clientes) {
+    if (!clientes.length) {
+        alert('Nenhum cliente selecionado para gerar etiquetas.');
+        return;
+    }
+
+    let conteudoPDF = `
+    <html>
+    <head>
+        <title>Etiquetas de Envio</title>
+        <style>
+            body { font-family: Arial, sans-serif; margin: 20px; }
+            .etiqueta {
+                border: 2px solid #333;
+                padding: 15px;
+                margin-bottom: 20px;
+                page-break-inside: avoid;
+                border-radius: 8px;
+                background: white;
+            }
+            .remetente {
+                background: #f0f0f0;
+                padding: 10px;
+                margin-bottom: 15px;
+                border-left: 5px solid #ff6b35;
+                font-size: 14px;
+            }
+            .destinatario {
+                padding-left: 15px;
+                border-left: 3px solid #1e3a5f;
+                margin-top: 10px;
+            }
+            .linha { margin: 5px 0; }
+            .rotulo { font-weight: bold; color: #2c3e50; }
+            hr { border: 1px dashed #ccc; margin: 25px 0; }
+            @media print {
+                .etiqueta { page-break-inside: avoid; }
+            }
+        </style>
+    </head>
+    <body>
+        <h2 style="text-align:center; color:#1e3a5f;">ETIQUETAS PARA ENVIO</h2>
+        <p style="text-align:center; color:#ff6b35;">Data de emissão: ${new Date().toLocaleDateString('pt-BR')}</p>
+        <hr>`;
+
+    clientes.forEach((cliente, index) => {
+        conteudoPDF += `
+        <div class="etiqueta">
+            <div class="remetente">
+                <div class="linha"><span class="rotulo">REMENTENTE (FIXO):</span></div>
+                <div class="linha">CNPJ 33.739.237/0001-48</div>
+                <div class="linha">Avenida Afonso Valera, 1735 - Recreio das Acácias</div>
+                <div class="linha">CEP 14098-561 - Ribeirão Preto/SP</div>
+            </div>
+            <div class="destinatario">
+                <div class="linha"><span class="rotulo">DESTINATÁRIO:</span></div>
+                <div class="linha"><strong>${cliente.nome || '—'}</strong></div>
+                <div class="linha">${cliente.endereco || ''}</div>
+                <div class="linha">${cliente.bairro ? cliente.bairro + ' - ' : ''}${cliente.cidade || ''}${cliente.uf ? '/'+cliente.uf : ''}</div>
+                <div class="linha">CEP: ${cliente.cep || ''}</div>
+            </div>
+        </div>`;
+        
+        if (index < clientes.length - 1) {
+            conteudoPDF += `<hr>`;
+        }
+    });
+
+    conteudoPDF += `
+        <hr>
+        <p style="text-align:center; color:#666;">Total de etiquetas: ${clientes.length}</p>
+    </body>
+    </html>`;
+
+    const janelaPDF = window.open('', '_blank');
+    janelaPDF.document.write(conteudoPDF);
+    janelaPDF.document.close();
+    janelaPDF.focus();
+    janelaPDF.print();
+}
+
+// ================= INICIALIZAÇÃO =================
+document.addEventListener('DOMContentLoaded', async () => {
+    await carregarPlanilha();
+    
+    const inputData = document.getElementById('dataEscolhida');
+    const btnHoje = document.getElementById('btnHoje');
+    const btnGerar = document.getElementById('btnGerarPDF');
+
+    function definirData(dataObj) {
+        const ano = dataObj.getFullYear();
+        const mes = String(dataObj.getMonth() + 1).padStart(2, '0');
+        const dia = String(dataObj.getDate()).padStart(2, '0');
+        return `${ano}-${mes}-${dia}`;
+    }
+
+    function selecionarData(dataStr) {
+        dataSelecionada = dataStr;
+        inputData.value = dataStr;
+        clientesFiltrados = filtrarPorData(dataStr);
+        atualizarPreview(clientesFiltrados);
+        btnHoje.classList.remove('ativo');
+    }
+
+    btnHoje.addEventListener('click', () => {
+        const hoje = new Date();
+        selecionarData(definirData(hoje));
+        btnHoje.classList.add('ativo');
+    });
+
+    inputData.addEventListener('change', (e) => {
+        if (e.target.value) {
+            selecionarData(e.target.value);
+            btnHoje.classList.remove('ativo');
+        }
+    });
+
+    btnGerar.addEventListener('click', () => {
+        if (!dataSelecionada) {
+            alert('Selecione uma data primeiro (hoje ou escolha no calendário).');
+            return;
+        }
+        gerarPDF(clientesFiltrados);
+    });
+});
+</script>
+</body>
+</html>
